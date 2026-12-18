@@ -1,0 +1,11 @@
+# Device dumps: the `shelly` partition holds per-unit secrets (cloud key,
+# Matter DAC private key) and fs_1 holds the stock config with Wi-Fi
+# credentials in plain text. Never commit them.
+backups/
+*.dump
+*-dump.bin
+
+# Build output
+build/
+.esphome/
+__pycache__/
