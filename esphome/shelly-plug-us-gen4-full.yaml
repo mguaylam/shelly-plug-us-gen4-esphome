@@ -3,12 +3,12 @@
 #
 # Use it after adoption by changing the package line of your own configuration:
 #   packages:
-#     mguaylam.shelly-plug-us-gen4: github://mguaylam/shelly-plug-us-gen4-esphome/esphome/shelly-plug-us-gen4-full.yaml@main
+#     mguaylam.shelly-plug-us-gen4: github://mguaylam/unshell/esphome/shelly-plug-us-gen4-full.yaml@main
 #
 # The protections react in seconds and only while ESPHome runs. They do not
 # replace a circuit breaker.
 substitutions:
-  components_source: github://mguaylam/shelly-plug-us-gen4-esphome@main
+  components_source: github://mguaylam/unshell@main
   max_power: "1800"      # W, limits of the stock firmware
   max_current: "15"      # A
   max_voltage: "150"     # V

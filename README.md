@@ -1,10 +1,12 @@
 <div align="center">
 
-# Shelly Plug US Gen4 → ESPHome
+# Unshell
+
+### Shelly Plug US Gen4 → ESPHome
 
 **One file, uploaded from the Shelly web page. No tools, no opening the plug.**
 
-[![Build](https://github.com/mguaylam/shelly-plug-us-gen4-esphome/actions/workflows/build.yml/badge.svg)](https://github.com/mguaylam/shelly-plug-us-gen4-esphome/actions/workflows/build.yml)
+[![Build](https://github.com/mguaylam/unshell/actions/workflows/build.yml/badge.svg)](https://github.com/mguaylam/unshell/actions/workflows/build.yml)
 ![ESPHome 2026.12.1](https://img.shields.io/badge/ESPHome-2026.12.1-16a34a)
 ![Status: beta](https://img.shields.io/badge/status-beta-f59e0b)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6)](LICENSE)
@@ -59,8 +61,8 @@ You need all three:
 
 ### 3. Upload
 
-1. Download `shelly-plug-us-gen4-esphome.zip` from the
-   [releases page](https://github.com/mguaylam/shelly-plug-us-gen4-esphome/releases).
+1. Download `unshell-plug-us-gen4.zip` from the
+   [releases page](https://github.com/mguaylam/unshell/releases).
    Do not unzip it.
 2. On the plug's web page, open the firmware settings and choose
    **Update from file**.
@@ -87,7 +89,7 @@ example:
 
 ```yaml
 packages:
-  mguaylam.shelly-plug-us-gen4: github://mguaylam/shelly-plug-us-gen4-esphome/esphome/shelly-plug-us-gen4-full.yaml@main
+  mguaylam.shelly-plug-us-gen4: github://mguaylam/unshell/esphome/shelly-plug-us-gen4-full.yaml@main
 ```
 
 Then install the update. You get the outlet switch, the button, the light ring,
@@ -136,7 +138,7 @@ report slot 1. Do not upload the zip again: do the steps above first.
 ### Shelly OS came back
 
 A check failed before anything important was changed, so the installer put Shelly
-OS back. Please open a [report](https://github.com/mguaylam/shelly-plug-us-gen4-esphome/issues/new?template=conversion-report.yml).
+OS back. Please open a [report](https://github.com/mguaylam/unshell/issues/new?template=conversion-report.yml).
 
 ### I don't see the new Wi-Fi network
 
@@ -156,7 +158,7 @@ change.
 
 ## Help the project
 
-Did you convert a plug? A [report](https://github.com/mguaylam/shelly-plug-us-gen4-esphome/issues/new?template=conversion-report.yml)
+Did you convert a plug? A [report](https://github.com/mguaylam/unshell/issues/new?template=conversion-report.yml)
 helps, whether it worked or not. Never post a flash dump or the "device data"
 file: they contain your Wi-Fi password and keys.
 

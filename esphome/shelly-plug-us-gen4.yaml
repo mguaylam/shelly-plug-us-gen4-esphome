@@ -31,4 +31,4 @@ wifi:
 captive_portal:
 
 dashboard_import:
-  package_import_url: github://mguaylam/shelly-plug-us-gen4-esphome/esphome/shelly-plug-us-gen4.yaml@main
+  package_import_url: github://mguaylam/unshell/esphome/shelly-plug-us-gen4.yaml@main
