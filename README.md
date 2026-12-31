@@ -19,6 +19,10 @@ The plug ends up with ESPHome's own standard flash layout, so it behaves like
 any other ESPHome device: it shows up in your dashboard, you adopt it, and you
 update it over Wi-Fi.
 
+<div align="center">
+<a href="docs/how-it-works.md"><img src="docs/images/flash-layout.svg" alt="Flash layout before and after: Shelly OS on the left, ESPHome's default on the right" width="640"></a>
+</div>
+
 > [!WARNING]
 > **Beta: tested on an ESP32-C6 development board, not yet on a real plug.**
 > - **There is no way back to Shelly OS** after a successful conversion. The
