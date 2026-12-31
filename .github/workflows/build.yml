@@ -1,0 +1,25 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==2026.12.1
+      - name: Installer zip
+        run: ./build.sh
+      - name: Complete example
+        run: esphome -s components_source "$PWD/components" compile esphome/shelly-plug-us-gen4-full.yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: untested-build
+          path: dist/
