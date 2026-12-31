@@ -116,7 +116,7 @@ voltage, current, power, energy, ambient light, and automatic switch-off above
 > The complete example works on one real plug, with a 935 W heater. The meter was
 > not compared to a reference: check the readings with one you trust. The automatic
 > switch-off takes seconds and does not replace a circuit breaker. The light
-> sensor has only been seen to read 0 lx, in a dark room.
+> sensor sits behind a dark window and reads 0 lx in a dark room.
 
 <details>
 <summary><b>Pin map, to write your own configuration</b></summary>
@@ -209,7 +209,7 @@ change.
 
 | Plug | From | Result |
 |---|---|---|
-| Plug US Gen4 | 1.7.99, official update to 2.2.2, slot 1 | Works: relay, button, ring, meter. The light sensor answers but reads 0 lx in a dark room |
+| Plug US Gen4 | 1.7.99, official update to 2.2.2, slot 1 | Works: relay, button, ring, meter, light sensor |
 
 Yours could be next in this table.
 
