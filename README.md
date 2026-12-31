@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="Unshell: Shelly Plug US Gen4 to ESPHome, in one upload" width="820">
+<img src="docs/images/banner.svg" alt="Unshell: Shelly OS to ESPHome" width="640">
+
+### For the Shelly Plug US Gen4
 
 **One file, uploaded from the Shelly web page. No tools, no opening the plug.**
 
