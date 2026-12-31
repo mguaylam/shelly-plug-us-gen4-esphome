@@ -1,0 +1,31 @@
+name: Conversion report
+description: Tell us how the conversion went, good or bad
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never post a flash dump or the "device data" file: they hold your
+        Wi-Fi password and the keys of your device.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [ESPHome runs, Shelly OS came back, The upload was refused, The device does not answer]
+    validations: {required: true}
+  - type: input
+    id: firmware
+    attributes:
+      label: Stock firmware version and slot before the upload
+      description: '"ver" and "slot" from http://DEVICE-IP/rpc/Shelly.GetDeviceInfo'
+      placeholder: 2.2.2, slot 1
+    validations: {required: true}
+  - type: input
+    id: release
+    attributes:
+      label: Release you used
+    validations: {required: true}
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened
