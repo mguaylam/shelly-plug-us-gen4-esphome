@@ -9,3 +9,9 @@ backups/
 build/
 .esphome/
 __pycache__/
+intermediate/managed_components/
+intermediate/sdkconfig
+intermediate/sdkconfig.old
+intermediate/main/payload/
+secrets.yaml
+/dist/
