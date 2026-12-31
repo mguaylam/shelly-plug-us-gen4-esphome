@@ -24,7 +24,7 @@ update it over Wi-Fi.
 </div>
 
 > [!WARNING]
-> **Beta: tested on an ESP32-C6 development board, not yet on a real plug.**
+> **Beta: one real plug converted so far**, plus many runs on a development board.
 > - **There is no way back to Shelly OS** after a successful conversion. The
 >   device's Shelly cloud and Matter keys are erased.
 > - The plug cannot be opened without breaking it, so **a failed conversion may
@@ -101,10 +101,9 @@ voltage, current, power, energy, ambient light, and automatic switch-off above
 1800 W, 15 A, 150 V or 95 °C.
 
 > [!NOTE]
-> The complete example starts on the development board, but the meter, light
-> ring and light sensor have not been checked on a real plug. Compare the power
-> readings with a meter you trust. The automatic switch-off takes seconds and
-> does not replace a circuit breaker.
+> The relay and the meter were checked on one real plug with a 935 W heater, but
+> not against a reference meter: compare the readings with one you trust. The
+> automatic switch-off takes seconds and does not replace a circuit breaker.
 
 <details>
 <summary><b>Pin map, to write your own configuration</b></summary>
