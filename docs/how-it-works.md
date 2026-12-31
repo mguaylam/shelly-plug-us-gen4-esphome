@@ -56,8 +56,12 @@ Plug US Gen4 firmware:
 | Zip uploaded from slot 0 | Nothing converted, Shelly OS keeps running |
 | Discovery, then an update with the configuration made for adoption | Works, kept after a reset |
 
-**Not tested:** a real plug, a real power cut, stock versions older than 2.2.0,
-and the relay, meter and lights.
+One real plug was converted too: from 1.7.99 in slot 0, official update to 2.2.2,
+then the zip. Its relay switched a 935 W heater, and the voltage matched what
+Shelly OS showed before.
+
+**Not tested:** a real power cut, converting directly from versions older than
+2.2.0, and the accuracy of the current and power readings.
 
 Installing any firmware from the Shelly web page, official or not, can set a
 permanent marker in the chip (eFuse BLOCK3). It has shown no effect on ESPHome.
@@ -67,7 +71,7 @@ permanent marker in the chip (eFuse BLOCK3). It has shown no effect on ESPHome.
 | Path | Content |
 |---|---|
 | [`intermediate/`](../intermediate) | The one-time firmware (ESP-IDF 6.1.1) and the scripts that pack the zip |
-| [`esphome/`](../esphome) | The installed image and the complete example |
+| [`esphome/`](../esphome) | The installed image, the complete example and a heater thermostat |
 | [`components/`](../components) | The calibration component |
 
 For test builds that fail on purpose, see `FORCE_FAIL` in
