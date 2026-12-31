@@ -6,20 +6,29 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  installer:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Make room for the ESP-IDF image
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - run: pip install esphome==2026.12.1
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: untested-build
+          path: dist/
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install esphome==2026.12.1
-      - name: Installer zip
-        run: ./build.sh
-      - name: Complete example
-        run: esphome -s components_source "$PWD/components" compile esphome/shelly-plug-us-gen4-full.yaml
-      - uses: actions/upload-artifact@v7
-        with:
-          name: untested-build
-          path: dist/
+      - run: esphome -s components_source "$PWD/components" compile esphome/shelly-plug-us-gen4-full.yaml
