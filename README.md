@@ -1,8 +1,6 @@
 <div align="center">
 
-# Unshell
-
-### Shelly Plug US Gen4 → ESPHome
+<img src="docs/images/banner.svg" alt="Unshell: Shelly Plug US Gen4 to ESPHome, in one upload" width="820">
 
 **One file, uploaded from the Shelly web page. No tools, no opening the plug.**
 
@@ -11,7 +9,7 @@
 ![Status: beta](https://img.shields.io/badge/status-beta-f59e0b)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6)](LICENSE)
 
-[Install](#install) · [Set up the plug](#set-up-the-plug) · [Problems](#problems) · [How it works](docs/how-it-works.md)
+[Install](#install) · [Set up the plug](#set-up-the-plug) · [Ideas](#ideas) · [Problems](#problems) · [How it works](docs/how-it-works.md)
 
 </div>
 
@@ -22,6 +20,20 @@ update it over Wi-Fi.
 <div align="center">
 <a href="docs/how-it-works.md"><img src="docs/images/flash-layout.svg" alt="Flash layout before and after: Shelly OS on the left, ESPHome's default on the right" width="640"></a>
 </div>
+
+## Why
+
+- **Local only.** No cloud, no account: the plug talks to Home Assistant directly.
+- **Nothing to solder or open.** Everything goes through the Shelly web page.
+- **A normal ESPHome device.** Standard layout, standard updates, your own YAML.
+- **Careful.** The installer checks everything first, and puts Shelly OS back if
+  something is wrong before the switch.
+
+| How long it took on a real plug | |
+|---|---|
+| Official Shelly update, 1.7.99 to 2.2.2 | 1 min 10 s |
+| Upload of the Unshell zip | 1 min 12 s |
+| From the end of the upload to the ESPHome Wi-Fi network | about 20 s |
 
 > [!WARNING]
 > **Beta: one real plug converted so far**, plus many runs on a development board.
@@ -101,9 +113,10 @@ voltage, current, power, energy, ambient light, and automatic switch-off above
 1800 W, 15 A, 150 V or 95 °C.
 
 > [!NOTE]
-> The relay and the meter were checked on one real plug with a 935 W heater, but
-> not against a reference meter: compare the readings with one you trust. The
-> automatic switch-off takes seconds and does not replace a circuit breaker.
+> The complete example works on one real plug, with a 935 W heater. The meter was
+> not compared to a reference: check the readings with one you trust. The automatic
+> switch-off takes seconds and does not replace a circuit breaker. The light
+> sensor has only been seen to read 0 lx, in a dark room.
 
 <details>
 <summary><b>Pin map, to write your own configuration</b></summary>
@@ -119,6 +132,39 @@ voltage, current, power, energy, ambient light, and automatic switch-off above
 There is no temperature sensor other than the one inside the chip.
 
 </details>
+
+## Ideas
+
+**Turn a plug-in heater into a smart thermostat.** The
+[heater thermostat example](esphome/examples/heater-thermostat.yaml) reads the
+room temperature from Home Assistant, and stops the heat if it loses the
+temperature or the connection. The button turns it on and off, and the ring
+blinks blue when it is offline. It is based on the configuration that runs on the
+first converted plug.
+
+**Know when an appliance is done.** Add this to your configuration to get a
+"running" sensor for a washing machine:
+
+```yaml
+binary_sensor:
+  - platform: template
+    name: Running
+    device_class: running
+    lambda: 'return id(power_sensor).state > 10;'
+    filters:
+      - delayed_off: 3min
+```
+
+**Show the outlet state on the ring.** Soft green when it is on, dark when off:
+
+```yaml
+switch:
+  - id: !extend relay
+    on_turn_on:
+      - light.turn_on: {id: ring, brightness: 20%, red: 0%, green: 100%, blue: 30%}
+    on_turn_off:
+      - light.turn_off: ring
+```
 
 ## Problems
 
@@ -158,6 +204,14 @@ You need ESPHome 2026.12.1, Python 3, and podman or docker:
 
 The zip is written to `dist/`. GitHub Actions makes the same build for every
 change.
+
+## Converted plugs
+
+| Plug | From | Result |
+|---|---|---|
+| Plug US Gen4 | 1.7.99, official update to 2.2.2, slot 1 | Works: relay, button, ring, meter. The light sensor answers but reads 0 lx in a dark room |
+
+Yours could be next in this table.
 
 ## Help the project
 

@@ -71,7 +71,7 @@ permanent marker in the chip (eFuse BLOCK3). It has shown no effect on ESPHome.
 | Path | Content |
 |---|---|
 | [`intermediate/`](../intermediate) | The one-time firmware (ESP-IDF 6.1.1) and the scripts that pack the zip |
-| [`esphome/`](../esphome) | The installed image and the complete example |
+| [`esphome/`](../esphome) | The installed image, the complete example and a heater thermostat |
 | [`components/`](../components) | The calibration component |
 
 For test builds that fail on purpose, see `FORCE_FAIL` in
