@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="Unshell: Shelly OS to ESPHome" width="640">
+<img src="brand/banner.svg" alt="Unshell: Shelly OS to ESPHome" width="640">
 
 ### For the Shelly Plug US Gen4
 
