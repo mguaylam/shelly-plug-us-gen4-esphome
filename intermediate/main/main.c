@@ -6,6 +6,10 @@
 // If a check fails while the stock app in app_1 is still whole, the device goes
 // back to Shelly OS. Once app_1 is overwritten, the only way is forward: any
 // failure restarts and tries again.
+//
+// It can also be sent as an OTA update by an ESPHome that already runs in the
+// stock layout (converted by another project). ESPHome must then run from app_1,
+// so that this image lands in app_0. If a check fails, that ESPHome comes back.
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -163,6 +167,32 @@ static void bs_template(uint8_t *b) {
   strcpy((char *) b + 0xC0, "{\"bs\":4096,\"is\":128}");
 }
 
+// True if this image came by OTA from an ESPHome in the other slot: both slots
+// then have an ESP-IDF otadata entry. After Shelly's installer there is none
+// (its own boot state never passes the CRC check), or a single one that the
+// bootloader makes by itself when it finds otadata blank.
+static bool from_ota;
+
+static bool sent_by_ota(void) {
+  for (int slot = 0; slot < 2; slot++) {
+    esp_ota_img_states_t state;
+    const esp_partition_t *p =
+        esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_MIN + slot, NULL);
+    if (!p || esp_ota_get_state_partition(p, &state) != ESP_OK) return false;
+  }
+  return true;
+}
+
+// Back to the ESPHome in the other slot. Returns only if that is not possible.
+static void return_to_esphome(void) {
+  uint32_t len;
+  const esp_partition_t *run = esp_ota_get_running_partition();
+  if (!run || !image_len(run->address == OLD_APP0 ? OLD_APP1 : OLD_APP0, OLD_APP_SIZE, &len)) return;
+  ESP_LOGW(TAG, "RETURN: back to the previous ESPHome, restarting");
+  vTaskDelay(pdMS_TO_TICKS(50));
+  esp_ota_mark_app_invalid_rollback_and_reboot();
+}
+
 // Back to the stock app in app_1. Returns only if that is not possible.
 static void return_to_stock(void) {
   static uint8_t bs[BS_LEN], other[BS_LEN];
@@ -203,16 +233,21 @@ static void return_to_stock(void) {
   esp_restart();
 }
 
+static void go_back(void) {
+  if (from_ota) return_to_esphome();
+  else return_to_stock();
+}
+
 static void __attribute__((noreturn)) fail(const char *why) {
   ESP_LOGE(TAG, "FAILED: %s", why);
-  return_to_stock();
-  ESP_LOGE(TAG, "no way back to Shelly OS, trying again in 10 s");
+  go_back();
+  ESP_LOGE(TAG, "no way back, trying again in 10 s");
   vTaskDelay(pdMS_TO_TICKS(10000));
   esp_restart();
 }
 // A crash or a hang (task watchdog) must not loop forever: after 3 in a row, go
-// back to Shelly OS if it is still there. The count lives in RTC memory, which
-// survives these resets but not a power loss.
+// back to the previous firmware if it is still there. The count lives in RTC
+// memory, which survives these resets but not a power loss.
 #define CRASH_MAGIC 0x43524153u
 static RTC_NOINIT_ATTR struct { uint32_t magic, count; } crashes;
 
@@ -224,7 +259,7 @@ static void check_crash_loop(void) {
   if (crashed) crashes.count++;
   if (crashes.count < 3) return;
   ESP_LOGE(TAG, "%lu crashes in a row", (unsigned long) crashes.count);
-  return_to_stock();
+  go_back();
 }
 
 #define REQUIRE(c) do { if (!(c)) fail(#c); } while (0)
@@ -259,6 +294,7 @@ void app_main(void) {
   const size_t boot_len = boot_end - boot_start, table_len = table_end - table_start, app_len = app_end - app_start;
   uint32_t size = 0, len = 0;
 
+  from_ota = sent_by_ota();
   check_crash_loop();
 
 #if FORCE_FAIL >= 6  // imitate Shelly OS: relay pad driven high and latched
@@ -278,9 +314,11 @@ void app_main(void) {
   REQUIRE(runs_on_this_chip(boot_start) && runs_on_this_chip(app_start));
   REQUIRE(table_len <= SECTOR);
   REQUIRE(table_as_expected((const esp_partition_info_t *) table_start));
-  // Ours must be running, not Shelly's loader, which could switch slots.
+  // Ours must be running, not Shelly's loader, which could switch slots. After an
+  // OTA it is another ESP-IDF bootloader: it obeyed an ESP-IDF otadata.
   esp_bootloader_desc_t desc;
-  REQUIRE(esp_ota_get_bootloader_description(NULL, &desc) == ESP_OK && !strcmp(desc.idf_ver, IDF_VER));
+  REQUIRE(esp_ota_get_bootloader_description(NULL, &desc) == ESP_OK &&
+          (from_ota || !strcmp(desc.idf_ver, IDF_VER)));
   // The running bootloader must not reach the area of the new table.
   REQUIRE(image_len(0, 0x10000, &len) && len <= NEW_TABLE);
   REQUIRE(image_len(OLD_APP0, OLD_APP_SIZE, &len));  // our own image, payloads included
@@ -298,7 +336,15 @@ void app_main(void) {
 #elif FORCE_FAIL == 5
   for (volatile int spin = 1; spin;) {}
 #endif
-  ESP_LOGI(TAG, "checks passed, old bootloader %lu bytes", (unsigned long) len);
+  ESP_LOGI(TAG, "checks passed, old bootloader %lu bytes (ESP-IDF %s), sent by %s", (unsigned long) len, desc.idf_ver,
+           from_ota ? "OTA" : "Shelly OS");
+  // Until here any reset brings the previous ESPHome back. It is about to be
+  // overwritten: the bootloader must keep starting this image instead.
+  if (from_ota) {
+    esp_ota_img_states_t state;
+    REQUIRE(esp_ota_mark_app_valid_cancel_rollback() == ESP_OK);
+    REQUIRE(esp_ota_get_state_partition(run, &state) == ESP_OK && state == ESP_OTA_IMG_VALID);
+  }
 
   // 2. ESPHome into the new app1 (over the end of fs_0 and stock app_1).
   if (!put(NEW_APP1, app_start, app_len) || !image_len(NEW_APP1, NEW_APP_SIZE, &len)) fail("app write failed");
