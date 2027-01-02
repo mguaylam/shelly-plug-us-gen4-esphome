@@ -29,9 +29,31 @@ flowchart TD
 - **Every step can be repeated.** Until the bootloader is written, the old one
   still starts the intermediate, which begins again and skips what is done.
 - **One short critical moment.** Losing power while the bootloader is being
-  written, about 0.5 to 0.7 s, leaves a device that cannot start.
+  written, about 0.5 to 0.8 s, leaves a device that cannot start.
 - **No return after that.** The factory data is erased, and the space it used
   belongs to ESPHome's `nvs`.
+
+## From an ESPHome that kept Shelly's layout
+
+A plug already converted with
+[automatous-io](https://github.com/automatous-io/shelly-gen4-esphome) runs ESPHome
+with the table still at `0x10000`. The intermediate can be sent to it as a normal
+ESPHome update, without going back to Shelly OS:
+
+```sh
+esphome upload plug.yaml --device PLUG-IP --file intermediate/build/intermediate.bin
+```
+
+- It must land in slot 0. If ESPHome runs from slot 0 itself, the intermediate
+  lands in slot 1, refuses, and the previous ESPHome comes back. Upload the
+  current ESPHome firmware once more, wait 2 minutes, then try again.
+- Until all checks pass, any reset brings the previous ESPHome back.
+- The saved settings are erased, and `build.sh` embeds the image for adoption,
+  which starts its own hotspot. To embed your own configuration, compile it, give
+  its `firmware.factory.bin` to `make_payload.py` with a folder name such as
+  `payload-mine`, and build with `idf.py -B build-mine -DPAYLOAD=payload-mine build`.
+  That image holds your Wi-Fi password: do not share it.
+- For the Plug US Gen4 only. The intermediate cannot tell the model.
 
 ## Meter calibration
 
@@ -54,6 +76,8 @@ Plug US Gen4 firmware:
 | Failed check, repeated crash or hang before Shelly OS is overwritten | Shelly OS restored |
 | Failure after Shelly OS is overwritten | Tried again and completed |
 | Zip uploaded from slot 0 | Nothing converted, Shelly OS keeps running |
+| Sent by Wi-Fi from an ESPHome in Shelly's layout (bootloader of automatous-io v1.5.2) | Converted, back on Wi-Fi, next update works |
+| The same, landing in slot 1, or with a failed check or a crash | Previous ESPHome comes back |
 | Discovery, then an update with the configuration made for adoption | Works, kept after a reset |
 
 One real plug was converted too: from 1.7.99 in slot 0, official update to 2.2.2,
