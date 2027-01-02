@@ -10,7 +10,7 @@ def image_len(b):
     return o + (32 if b[23] else 0)
 
 f = pathlib.Path(sys.argv[1]).read_bytes()
-out = pathlib.Path(__file__).parent.parent / "main" / "payload"
+out = pathlib.Path(__file__).parent.parent / "main" / (sys.argv[2] if len(sys.argv) > 2 else "payload")
 out.mkdir(exist_ok=True)
 assert f[0] == 0xE9 and f[3] >> 4 == 3, "bootloader header must say 8 MB"
 assert f[0x8000:0x8002] == b"\xaa\x50" and f[0x10000] == 0xE9
